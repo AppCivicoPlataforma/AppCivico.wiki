@@ -35,3 +35,138 @@ Assim, sua aplicação deve criar, por meio do endpoint acima, um conteúdo com 
   "valor": 0
 }
 ```
+***
+### 3. Estrutura de retorno de postagens em "Timeline"
+
+Via Swagger, sob o contexto de Postagens, [existe uma requisição chamada /postagens/timeline.](http://mobile-aceite.tcu.gov.br/appCivicoRS/swagger/index.html?url=/appCivicoRS/v2/api-docs#!/postagens/recuperarTimelineUsingGET) Essa solução retorna um tipo mais abrangente de busca de postagens, enviando tanto as informações completas do autor, todos os conteúdos da postagem buscada, uma lista com todas as postagens filhas dela, e uma lista de tipos das postagens relacionadas (_Bastante coisa!_). 
+
+Eis o modelo Java da resposta:
+
+``` java
+@ApiModel("Timeline")
+public class DtoTimeline extends HalObject {
+
+    private Long codPostagem;
+    private Date dataHoraPostagem;
+    private Long codTipoPostagem;
+    private Long codObjetoDestino;
+    private Long codTipoObjetoDestino;
+
+    private Long codAutor;
+    private String nomeAutor;
+    private byte[] fotoPerfilAutor;
+
+    private DtoConteudo[] conteudosSalvos;
+    private DtoTipoPostagemRelacionada[] tipoPostagensRelacionadas;
+    private DtoPostagem[] postagensRelacionadas;
+}
+```
+
+No momento, a busca é feita de forma similar ao endpoint 'postagens', em que são utilizados parâmetros opcionais para filtrar os resultados, que são exibidos em ordem cronológica de postagem (como uma timeline).
+
+- O primeiro bloco contém as informações padrão de uma postagem: seu código, data/hora, e códigos de objeto/tipos. 
+- No próximo, informações de código de autor, nome e a foto de perfil também são enviados.
+- No último bloco, são enviados os conteúdos da postagem (agora abertos ao invés de apenas links), 
+todas as postagens relacionadas (abertas) e uma nova estrutura* para contabilizar quantidades de postagens relacionadas.
+      - Essa última estrutura exibe uma lista de pares que determinam quantas postagens de determinado tipo são relacionadas à certa postagem. Tomando como exemplo uma postagem que tem 5 comentários (TipoPostagem = 1) e 10 likes (TipoPostagem=2), sua lista seria da seguinte forma (JSON, apenas dessa parte da estrutura):
+
+```json
+"tipoPostagensRelacionadas": [
+      {
+        "codTipoPostagem": 0001,
+        "qteTipoPostagem": 5,
+        "links": []
+      },
+      {
+        "codTipoPostagem": 0002,
+        "qteTipoPostagem": 10,
+        "links": []
+      
+      }   
+    ]
+```
+
+Uma vez que todas as postagens relacionadas estão sendo retornadas, a lógica para saber se o usuário deu like na postagem ou não já pode ser feita com as informações que esse endpoint está enviando.
+
+Segue o Model Schema do retorno desse endpoint:
+
+```json
+
+{
+    "codAutor": 0,
+    "codObjetoDestino": 0,
+    "codPostagem": 0,
+    "codTipoObjetoDestino": 0,
+    "codTipoPostagem": 0,
+    "conteudos": [
+      {
+        "JSON": "string",
+        "codConteudoPost": 0,
+        "links": [
+          {
+            "href": "string",
+            "rel": "string",
+            "templated": true
+          }
+        ],
+        "postagem": {
+          "codAutor": 0,
+          "codObjetoDestino": 0,
+          "codPostagem": 0,
+          "codTipoObjetoDestino": 0,
+          "codTipoPostagem": 0,
+          "conteudos": [
+            {
+              "codConteudoPostagem": 0,
+              "links": [
+                "Link"
+              ]
+            }
+          ],
+          "dataHoraPostagem": "2016-10-14T14:55:51.623Z",
+          "latitude": 0,
+          "links": [
+            "Link"
+          ],
+          "longitude": 0
+        },
+        "texto": "string",
+        "valor": 0
+      }
+    ],
+    "dataHoraPostagem": "2016-10-14T14:55:51.623Z",
+    "fotoPerfilAutor": [
+      "string"
+    ],
+    "links": [
+      "Link"
+    ],
+    "nomeAutor": "string",
+    "postagensRelacionadas": [
+      "Postagem"
+    ],
+    "tipoPostagensRelacionadas": [
+      {
+        "codTipoPostagem": 0,
+        "links": [
+          "Link"
+        ],
+        "qteTipoPostagem": 0
+      }
+    ]
+  }
+
+```
+
+***
+
+
+
+
+
+
+
+
+
+
+
