@@ -166,11 +166,12 @@ O conceito de tipo de objeto é utilizado para atender ao “objeto de destino�
 
 Na versão atual da API, existe um conjunto de tipos de objeto pré-definidos:
 
-* 100         Estabelecimento de saúde 
-* 200         Remédios catalogados na ANVISA
-* 300         Posto de atendimento do SINE 
-* 400         Centro de Referência Especializado em Assistência Social
-* 500         Centro de Referência em Assistência Social
+* 1 Escolas
+* 100 Estabelecimento de saúde 
+* 200 Remédios catalogados na ANVISA
+* 300 Posto de atendimento do SINE 
+* 400 Centro de Referência Especializado em Assistência Social
+* 500 Centro de Referência em Assistência Social
 
 Apesar da existência de endpoints para cadastro de tipos de objeto, eles não estarão disponíveis na próxima versão da API.  Assim, utilize apenas os tipos de objeto citados acima, pois são os únicos que possuem utilidade prática.
 
